@@ -1,0 +1,38 @@
+# Core Excel Processing Libraries
+openpyxl>=3.1.0
+python-calamine>=0.1.0
+
+# Parsing and Analysis
+lark>=1.1.0
+networkx>=3.1.0
+pydantic>=2.0.0
+
+# User Interfaces
+click>=8.1.0
+rich>=13.4.0
+
+# Reporting and Visualization
+jinja2>=3.1.0
+xlsxwriter>=3.1.0
+
+# Infrastructure
+structlog>=23.1.0
+diskcache>=5.6.0
+cryptography>=41.0.0
+psutil>=5.9.0
+aiofiles>=23.1.0
+
+# Windows-specific dependencies (install conditionally)
+# xlwings>=0.30.0; sys_platform == "win32"
+# pythonnet>=3.0.0; sys_platform == "win32"
+
+# Optional GUI dependencies
+# customtkinter>=5.2.0
+
+# Optional API dependencies
+# fastapi>=0.100.0
+# uvicorn>=0.23.0
+# httpx>=0.24.0
+
+# Optional visualization dependencies
+# plotly>=5.15.0

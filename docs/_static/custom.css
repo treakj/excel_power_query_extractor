@@ -1,0 +1,258 @@
+/* Custom CSS for Excel Power Query Extractor Documentation */
+
+/* Brand colors */
+:root {
+    --primary-color: #2980B9;
+    --secondary-color: #27AE60;
+    --accent-color: #E74C3C;
+    --warning-color: #F39C12;
+    --success-color: #27AE60;
+    --info-color: #3498DB;
+    --dark-color: #2C3E50;
+    --light-color: #ECF0F1;
+}
+
+/* Logo styling */
+.logo img {
+    max-height: 40px;
+    width: auto;
+}
+
+/* Custom admonitions */
+.admonition.excel-tip {
+    border-left: 4px solid var(--success-color);
+    background-color: #d4edda;
+}
+
+.admonition.excel-warning {
+    border-left: 4px solid var(--warning-color);
+    background-color: #fff3cd;
+}
+
+.admonition.excel-danger {
+    border-left: 4px solid var(--accent-color);
+    background-color: #f8d7da;
+}
+
+/* Code block enhancements */
+.highlight {
+    border-radius: 4px;
+    margin: 1em 0;
+}
+
+.highlight pre {
+    padding: 1em;
+    overflow-x: auto;
+}
+
+/* Copy button styling */
+.copybtn {
+    background-color: var(--primary-color);
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.copybtn:hover {
+    opacity: 1;
+}
+
+/* Grid cards styling */
+.grid-item-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1.5em;
+    margin: 0.5em 0;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s, transform 0.3s;
+    text-decoration: none;
+    color: inherit;
+}
+
+.grid-item-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+    text-decoration: none;
+    color: inherit;
+}
+
+.grid-item-card h3 {
+    margin-top: 0;
+    color: var(--primary-color);
+}
+
+/* Navigation enhancements */
+.wy-nav-side {
+    background: var(--dark-color);
+}
+
+.wy-nav-top {
+    background: var(--primary-color);
+}
+
+/* Table styling */
+table.docutils {
+    border-collapse: collapse;
+    margin: 1em 0;
+    width: 100%;
+}
+
+table.docutils th,
+table.docutils td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+table.docutils th {
+    background-color: var(--light-color);
+    font-weight: bold;
+}
+
+table.docutils tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* API documentation styling */
+.py.class > dt,
+.py.function > dt,
+.py.method > dt {
+    background-color: #f8f9fa;
+    border-left: 4px solid var(--primary-color);
+    padding: 8px 12px;
+    margin: 1em 0 0.5em 0;
+}
+
+.py.class .sig-name,
+.py.function .sig-name,
+.py.method .sig-name {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+/* Version badges */
+.versionadded,
+.versionchanged,
+.deprecated {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    margin: 0.5em 0;
+}
+
+.versionadded {
+    background-color: #d4edda;
+    border-left: 4px solid var(--success-color);
+}
+
+.versionchanged {
+    background-color: #d1ecf1;
+    border-left: 4px solid var(--info-color);
+}
+
+.deprecated {
+    background-color: #f8d7da;
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .grid-item-card {
+        margin: 0.5em 0;
+    }
+    
+    .highlight pre {
+        font-size: 14px;
+    }
+}
+
+/* Print styles */
+@media print {
+    .wy-nav-side,
+    .wy-nav-top,
+    .copybtn {
+        display: none !important;
+    }
+    
+    .wy-nav-content-wrap {
+        margin-left: 0 !important;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .grid-item-card {
+        background: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .grid-item-card:hover {
+        background: #374151;
+    }
+    
+    table.docutils th {
+        background-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    table.docutils tr:nth-child(even) {
+        background-color: #2d3748;
+    }
+}
+
+/* Mermaid diagram styling */
+.mermaid {
+    text-align: center;
+    margin: 1em 0;
+}
+
+/* Tabs styling */
+.sphinx-tabs {
+    margin: 1em 0;
+}
+
+.sphinx-tabs-tab {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-bottom: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: inline-block;
+    margin-right: 2px;
+}
+
+.sphinx-tabs-tab[aria-selected="true"] {
+    background-color: white;
+    border-bottom: 1px solid white;
+    margin-bottom: -1px;
+}
+
+.sphinx-tabs-panel {
+    border: 1px solid #dee2e6;
+    padding: 1em;
+    background-color: white;
+}
+
+/* Search highlighting */
+.highlighted {
+    background-color: #ffeb3b;
+    padding: 2px 4px;
+    border-radius: 2px;
+}
+
+/* Footer styling */
+.footer {
+    margin-top: 2em;
+    padding-top: 1em;
+    border-top: 1px solid #ddd;
+    text-align: center;
+    color: #666;
+    font-size: 0.9em;
+}

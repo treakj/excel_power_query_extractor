@@ -1,0 +1,223 @@
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "excel-pq-extractor"
+version = "1.0.0"
+description = "Excel Power Query Extractor and Analyzer - Extract, analyze, and document Power Query connections from Excel files"
+authors = ["Excel PQ Extractor Team <support@excel-pq-extractor.com>"]
+license = "MIT"
+readme = "README.md"
+homepage = "https://github.com/excel-pq-extractor/excel-pq-extractor"
+repository = "https://github.com/excel-pq-extractor/excel-pq-extractor"
+documentation = "https://excel-pq-extractor.readthedocs.io"
+keywords = ["excel", "power-query", "m-language", "data-analysis", "etl"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Spreadsheet",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+]
+packages = [{include = "excel_pq_extractor", from = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.9"
+
+# Excel Processing Libraries
+openpyxl = "^3.1.0"
+xlwings = {version = "^0.30.0", optional = true, markers = "sys_platform == 'win32'"}
+python-calamine = "^0.1.0"
+pythonnet = {version = "^3.0.0", optional = true, markers = "sys_platform == 'win32'"}
+
+# Parsing and Analysis
+lark = "^1.1.0"
+networkx = "^3.1.0"
+pydantic = "^2.0.0"
+
+# User Interfaces
+click = "^8.1.0"
+rich = "^13.4.0"
+customtkinter = {version = "^5.2.0", optional = true}
+fastapi = {version = "^0.100.0", optional = true}
+uvicorn = {version = "^0.23.0", optional = true}
+
+# Reporting and Visualization
+jinja2 = "^3.1.0"
+xlsxwriter = "^3.1.0"
+plotly = {version = "^5.15.0", optional = true}
+
+# Infrastructure
+structlog = "^23.1.0"
+diskcache = "^5.6.0"
+cryptography = "^41.0.0"
+psutil = "^5.9.0"
+
+# HTTP client for API features
+httpx = {version = "^0.24.0", optional = true}
+
+[tool.poetry.extras]
+gui = ["customtkinter"]
+api = ["fastapi", "uvicorn", "httpx"]
+visualization = ["plotly"]
+windows = ["xlwings", "pythonnet"]
+all = ["customtkinter", "fastapi", "uvicorn", "httpx", "plotly", "xlwings", "pythonnet"]
+
+[tool.poetry.group.dev.dependencies]
+# Testing
+pytest = "^7.4.0"
+pytest-asyncio = "^0.21.0"
+pytest-cov = "^4.1.0"
+pytest-benchmark = "^4.0.0"
+pytest-mock = "^3.11.0"
+
+# Code Quality
+black = "^23.7.0"
+ruff = "^0.0.280"
+mypy = "^1.5.0"
+pre-commit = "^3.3.0"
+
+# Documentation
+sphinx = "^7.1.0"
+sphinx-rtd-theme = "^1.3.0"
+myst-parser = "^2.0.0"
+
+# Build and Deployment
+pyinstaller = "^5.13.0"
+docker = "^6.1.0"
+
+# Development Tools
+ipython = "^8.14.0"
+jupyter = "^1.0.0"
+
+[tool.poetry.scripts]
+excel-pq-extractor = "excel_pq_extractor.main:main"
+epqe = "excel_pq_extractor.main:main"
+
+[tool.black]
+line-length = 100
+target-version = ['py39']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "S",   # flake8-bandit
+    "T20", # flake8-print
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "S101",  # use of assert detected
+    "T201",  # print found
+]
+
+[tool.ruff.per-file-ignores]
+"tests/*" = ["S101", "T201"]
+"scripts/*" = ["T201"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+    "xlwings.*",
+    "calamine.*",
+    "customtkinter.*",
+    "plotly.*",
+    "lark.*",
+    "networkx.*",
+    "diskcache.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=src/excel_pq_extractor",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "benchmark: marks tests as benchmarks",
+    "gui: marks tests that require GUI",
+    "windows: marks tests that require Windows",
+]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/site-packages/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]

@@ -1,0 +1,273 @@
+# Vulnerability Detection Patterns Configuration
+# This file defines patterns for detecting security vulnerabilities in Power Query code
+
+version: "1.0"
+description: "Vulnerability detection patterns for Power Query security scanning"
+
+patterns:
+  # Injection Vulnerabilities
+  injection_risks:
+    - name: "sql_injection_risk"
+      pattern: '(?i)(?:select|insert|update|delete|drop|create|alter)\s+.*\+.*(?:text|value|input|parameter)'
+      severity: "CRITICAL"
+      confidence: 0.8
+      description: "Potential SQL injection through string concatenation"
+      category: "injection"
+      
+    - name: "dynamic_sql_construction"
+      pattern: '(?i)(?:sql|query)\s*=\s*.*\+.*(?:text|value|input|parameter)'
+      severity: "HIGH"
+      confidence: 0.7
+      description: "Dynamic SQL construction with user input"
+      category: "injection"
+      
+    - name: "command_injection_risk"
+      pattern: '(?i)(?:exec|execute|system|cmd|shell)\s*\(.*\+.*(?:text|value|input|parameter)'
+      severity: "CRITICAL"
+      confidence: 0.9
+      description: "Potential command injection through dynamic execution"
+      category: "injection"
+
+  # Dynamic Code Execution
+  dynamic_execution:
+    - name: "expression_evaluate"
+      pattern: '(?i)Expression\.Evaluate\s*\('
+      severity: "HIGH"
+      confidence: 0.9
+      description: "Dynamic code execution using Expression.Evaluate"
+      category: "execution"
+      
+    - name: "dynamic_function_call"
+      pattern: '(?i)Record\.Field\s*\(\s*#"[^"]*"\s*,\s*.*\+.*\)'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Dynamic function calls with concatenated field names"
+      category: "execution"
+      
+    - name: "unsafe_evaluation"
+      pattern: '(?i)(?:eval|evaluate)\s*\(.*(?:text|value|input|parameter)'
+      severity: "HIGH"
+      confidence: 0.8
+      description: "Unsafe evaluation of user-controlled input"
+      category: "execution"
+
+  # Data Exposure Risks
+  data_exposure:
+    - name: "hardcoded_sensitive_data"
+      pattern: '(?i)(?:ssn|social.security|credit.card|passport|driver.license)\s*[:=]\s*"[^"]*"'
+      severity: "HIGH"
+      confidence: 0.8
+      description: "Hardcoded sensitive personal data"
+      category: "exposure"
+      
+    - name: "pii_in_comments"
+      pattern: '(?i)//.*(?:ssn|social.security|credit.card|passport|phone|email).*[0-9]'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Potential PII in comments"
+      category: "exposure"
+      
+    - name: "debug_data_exposure"
+      pattern: '(?i)(?:debug|trace|log).*(?:password|token|key|secret)'
+      severity: "MEDIUM"
+      confidence: 0.7
+      description: "Sensitive data in debug/logging statements"
+      category: "exposure"
+
+  # Unsafe Functions
+  unsafe_functions:
+    - name: "web_contents_unsafe"
+      pattern: '(?i)Web\.Contents\s*\(\s*[^,)]*\s*,\s*\[\s*(?!.*Headers).*\]'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Web.Contents without proper headers configuration"
+      category: "unsafe_function"
+      
+    - name: "file_contents_unsafe"
+      pattern: '(?i)File\.Contents\s*\(\s*.*\+.*(?:text|value|input|parameter)'
+      severity: "HIGH"
+      confidence: 0.8
+      description: "File.Contents with dynamic path construction"
+      category: "unsafe_function"
+      
+    - name: "binary_unsafe_operations"
+      pattern: '(?i)Binary\.(?:FromText|ToText)\s*\(.*(?:password|token|key|secret)'
+      severity: "MEDIUM"
+      confidence: 0.7
+      description: "Unsafe binary operations with sensitive data"
+      category: "unsafe_function"
+
+  # Authentication Bypass
+  auth_bypass:
+    - name: "skip_certificate_validation"
+      pattern: '(?i)(?:skip|ignore|disable).*(?:certificate|ssl|tls).*(?:validation|verification|check)'
+      severity: "HIGH"
+      confidence: 0.8
+      description: "Certificate validation bypass"
+      category: "auth_bypass"
+      
+    - name: "insecure_authentication"
+      pattern: '(?i)(?:anonymous|guest|public).*(?:access|login|auth)'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Insecure authentication method"
+      category: "auth_bypass"
+      
+    - name: "hardcoded_bypass"
+      pattern: '(?i)(?:if|when).*(?:debug|test|dev).*(?:skip|bypass|ignore).*(?:auth|login|security)'
+      severity: "HIGH"
+      confidence: 0.7
+      description: "Hardcoded authentication bypass"
+      category: "auth_bypass"
+
+  # Cryptographic Issues
+  crypto_issues:
+    - name: "weak_encryption"
+      pattern: '(?i)(?:md5|sha1|des|rc4)(?:\s*\(|\s*=|\s*:)'
+      severity: "HIGH"
+      confidence: 0.9
+      description: "Use of weak cryptographic algorithms"
+      category: "crypto"
+      
+    - name: "hardcoded_crypto_key"
+      pattern: '(?i)(?:key|iv|salt)\s*[:=]\s*"[A-Za-z0-9+/=]{16,}"'
+      severity: "CRITICAL"
+      confidence: 0.8
+      description: "Hardcoded cryptographic key or IV"
+      category: "crypto"
+      
+    - name: "insecure_random"
+      pattern: '(?i)(?:random|rand)\s*\(\s*\)\s*(?:\*|\+|\-|/)'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Use of insecure random number generation"
+      category: "crypto"
+
+  # Network Security
+  network_security:
+    - name: "http_instead_https"
+      pattern: '(?i)"http://(?!localhost|127\.0\.0\.1|0\.0\.0\.0)'
+      severity: "MEDIUM"
+      confidence: 0.7
+      description: "HTTP used instead of HTTPS for external connections"
+      category: "network"
+      
+    - name: "insecure_port"
+      pattern: '(?i)(?:ftp|telnet|smtp|pop3|imap)://[^/]*:(?:21|23|25|110|143|993|995)'
+      severity: "MEDIUM"
+      confidence: 0.8
+      description: "Use of insecure network protocols"
+      category: "network"
+      
+    - name: "open_redirect"
+      pattern: '(?i)(?:redirect|location)\s*[:=]\s*.*(?:url|uri|link).*\+.*(?:text|value|input|parameter)'
+      severity: "HIGH"
+      confidence: 0.7
+      description: "Potential open redirect vulnerability"
+      category: "network"
+
+  # Input Validation
+  input_validation:
+    - name: "missing_input_validation"
+      pattern: '(?i)(?:parameter|input|value).*(?:text|number|date).*(?:select|insert|update|delete|drop)'
+      severity: "MEDIUM"
+      confidence: 0.6
+      description: "Missing input validation before database operations"
+      category: "validation"
+      
+    - name: "unsafe_deserialization"
+      pattern: '(?i)(?:json|xml)\.(?:parse|deserialize)\s*\(.*(?:text|value|input|parameter)'
+      severity: "HIGH"
+      confidence: 0.7
+      description: "Unsafe deserialization of user input"
+      category: "validation"
+      
+    - name: "path_traversal_risk"
+      pattern: '(?i)(?:file|path)\s*[:=]\s*.*\+.*(?:\.\.|\.\./|\.\.\\)'
+      severity: "HIGH"
+      confidence: 0.8
+      description: "Potential path traversal vulnerability"
+      category: "validation"
+
+# M Language Specific Vulnerabilities
+m_language_specific:
+  - name: "unsafe_record_field_access"
+    pattern: '(?i)Record\.Field\s*\(\s*[^,)]*\s*,\s*.*\+.*(?:text|value|input|parameter)'
+    severity: "MEDIUM"
+    confidence: 0.6
+    description: "Unsafe dynamic record field access"
+    category: "m_specific"
+    
+  - name: "table_column_injection"
+    pattern: '(?i)Table\.(?:SelectColumns|RemoveColumns|RenameColumns)\s*\(\s*[^,)]*\s*,\s*.*\+.*(?:text|value|input|parameter)'
+    severity: "MEDIUM"
+    confidence: 0.7
+    description: "Dynamic table column operations with user input"
+    category: "m_specific"
+    
+  - name: "unsafe_list_operations"
+    pattern: '(?i)List\.(?:Select|Transform|Generate)\s*\(\s*[^,)]*\s*,\s*.*(?:text|value|input|parameter)'
+    severity: "MEDIUM"
+    confidence: 0.6
+    description: "Unsafe list operations with user-controlled input"
+    category: "m_specific"
+
+# Severity levels configuration
+severity_levels:
+  CRITICAL:
+    score: 10
+    description: "Critical vulnerabilities that pose immediate security risks"
+    action_required: true
+    
+  HIGH:
+    score: 7
+    description: "High-risk vulnerabilities that should be addressed promptly"
+    action_required: true
+    
+  MEDIUM:
+    score: 5
+    description: "Medium-risk vulnerabilities that should be reviewed"
+    action_required: false
+    
+  LOW:
+    score: 3
+    description: "Low-risk vulnerabilities for awareness"
+    action_required: false
+
+# Categories configuration
+categories:
+  injection:
+    description: "Code injection vulnerabilities"
+    remediation: "Use parameterized queries and input validation"
+    
+  execution:
+    description: "Dynamic code execution risks"
+    remediation: "Avoid dynamic code execution, use static alternatives"
+    
+  exposure:
+    description: "Data exposure and information disclosure"
+    remediation: "Remove sensitive data, use secure storage"
+    
+  unsafe_function:
+    description: "Use of unsafe functions or methods"
+    remediation: "Replace with secure alternatives, add validation"
+    
+  auth_bypass:
+    description: "Authentication and authorization bypass"
+    remediation: "Implement proper authentication and authorization"
+    
+  crypto:
+    description: "Cryptographic vulnerabilities"
+    remediation: "Use strong cryptographic algorithms and secure key management"
+    
+  network:
+    description: "Network security issues"
+    remediation: "Use secure protocols and proper network configuration"
+    
+  validation:
+    description: "Input validation and sanitization issues"
+    remediation: "Implement comprehensive input validation"
+    
+  m_specific:
+    description: "M language specific security issues"
+    remediation: "Follow M language security best practices"

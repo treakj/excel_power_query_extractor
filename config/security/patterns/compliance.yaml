@@ -1,0 +1,295 @@
+# Compliance Detection Patterns Configuration
+# This file defines patterns for detecting compliance issues in Power Query code
+
+version: "1.0"
+description: "Compliance detection patterns for regulatory frameworks"
+
+frameworks:
+  # GDPR (General Data Protection Regulation)
+  gdpr:
+    name: "General Data Protection Regulation"
+    description: "EU data protection regulation"
+    requirements:
+      - id: "gdpr_pii_detection"
+        name: "Personal Data Identification"
+        description: "Detect processing of personal data"
+        patterns:
+          - pattern: '(?i)(?:name|email|phone|address|ssn|passport|id_number|birth_date|ip_address)'
+            severity: "HIGH"
+            confidence: 0.8
+            description: "Personal identifiable information detected"
+        remediation: "Implement data minimization and purpose limitation"
+        
+      - id: "gdpr_consent_tracking"
+        name: "Consent Management"
+        description: "Ensure consent tracking for data processing"
+        patterns:
+          - pattern: '(?i)(?:consent|permission|opt_in|agree)'
+            severity: "MEDIUM"
+            confidence: 0.6
+            description: "Consent-related data processing"
+        remediation: "Implement proper consent management mechanisms"
+        
+      - id: "gdpr_data_retention"
+        name: "Data Retention"
+        description: "Check for data retention policies"
+        patterns:
+          - pattern: '(?i)(?:delete|remove|purge|expire).*(?:after|days|months|years)'
+            severity: "MEDIUM"
+            confidence: 0.7
+            description: "Data retention logic detected"
+        remediation: "Implement automated data retention and deletion"
+        
+      - id: "gdpr_cross_border_transfer"
+        name: "Cross-Border Data Transfer"
+        description: "Detect international data transfers"
+        patterns:
+          - pattern: '(?i)(?:server|endpoint|url).*\.(?:com|net|org|gov|edu)(?!/[a-z]{2}/)'
+            severity: "HIGH"
+            confidence: 0.6
+            description: "Potential cross-border data transfer"
+        remediation: "Ensure adequate safeguards for international transfers"
+
+  # CCPA (California Consumer Privacy Act)
+  ccpa:
+    name: "California Consumer Privacy Act"
+    description: "California privacy regulation"
+    requirements:
+      - id: "ccpa_personal_info"
+        name: "Personal Information Categories"
+        description: "Identify CCPA personal information categories"
+        patterns:
+          - pattern: '(?i)(?:biometric|geolocation|browsing_history|search_history|commercial_info)'
+            severity: "HIGH"
+            confidence: 0.8
+            description: "CCPA personal information category detected"
+        remediation: "Implement CCPA disclosure and opt-out mechanisms"
+        
+      - id: "ccpa_sale_sharing"
+        name: "Sale and Sharing Detection"
+        description: "Detect data sale or sharing activities"
+        patterns:
+          - pattern: '(?i)(?:share|sell|transfer).*(?:data|information|profile)'
+            severity: "HIGH"
+            confidence: 0.7
+            description: "Potential data sale or sharing activity"
+        remediation: "Implement opt-out mechanisms for data sale/sharing"
+
+  # HIPAA (Health Insurance Portability and Accountability Act)
+  hipaa:
+    name: "Health Insurance Portability and Accountability Act"
+    description: "US healthcare data protection regulation"
+    requirements:
+      - id: "hipaa_phi_detection"
+        name: "Protected Health Information"
+        description: "Detect PHI in data processing"
+        patterns:
+          - pattern: '(?i)(?:medical|health|diagnosis|treatment|prescription|patient|doctor|hospital)'
+            severity: "CRITICAL"
+            confidence: 0.8
+            description: "Protected Health Information detected"
+        remediation: "Implement HIPAA-compliant data handling procedures"
+        
+      - id: "hipaa_minimum_necessary"
+        name: "Minimum Necessary Standard"
+        description: "Ensure minimum necessary data access"
+        patterns:
+          - pattern: '(?i)(?:select\s+\*|all_columns|entire_table)'
+            severity: "MEDIUM"
+            confidence: 0.6
+            description: "Potential violation of minimum necessary standard"
+        remediation: "Limit data access to minimum necessary for purpose"
+
+  # PCI DSS (Payment Card Industry Data Security Standard)
+  pci_dss:
+    name: "Payment Card Industry Data Security Standard"
+    description: "Payment card data protection standard"
+    requirements:
+      - id: "pci_cardholder_data"
+        name: "Cardholder Data Protection"
+        description: "Detect cardholder data elements"
+        patterns:
+          - pattern: '(?i)(?:card_number|pan|primary_account_number|expiry|cvv|cvc|cardholder)'
+            severity: "CRITICAL"
+            confidence: 0.9
+            description: "Cardholder data detected"
+        remediation: "Implement PCI DSS data protection requirements"
+        
+      - id: "pci_encryption"
+        name: "Data Encryption Requirements"
+        description: "Ensure encryption of cardholder data"
+        patterns:
+          - pattern: '(?i)(?:encrypt|decrypt|cipher).*(?:card|payment|pan)'
+            severity: "HIGH"
+            confidence: 0.8
+            description: "Payment data encryption detected"
+        remediation: "Use approved encryption methods for cardholder data"
+
+  # SOX (Sarbanes-Oxley Act)
+  sox:
+    name: "Sarbanes-Oxley Act"
+    description: "US financial reporting regulation"
+    requirements:
+      - id: "sox_financial_data"
+        name: "Financial Data Controls"
+        description: "Detect financial data processing"
+        patterns:
+          - pattern: '(?i)(?:revenue|expense|profit|loss|balance|asset|liability|equity)'
+            severity: "HIGH"
+            confidence: 0.7
+            description: "Financial data detected"
+        remediation: "Implement SOX-compliant financial data controls"
+        
+      - id: "sox_audit_trail"
+        name: "Audit Trail Requirements"
+        description: "Ensure audit trail for financial data"
+        patterns:
+          - pattern: '(?i)(?:log|audit|track|history).*(?:change|update|modify)'
+            severity: "MEDIUM"
+            confidence: 0.6
+            description: "Audit trail mechanism detected"
+        remediation: "Maintain comprehensive audit trails for financial data"
+
+  # FERPA (Family Educational Rights and Privacy Act)
+  ferpa:
+    name: "Family Educational Rights and Privacy Act"
+    description: "US educational records privacy regulation"
+    requirements:
+      - id: "ferpa_education_records"
+        name: "Educational Records Protection"
+        description: "Detect educational record data"
+        patterns:
+          - pattern: '(?i)(?:student|grade|transcript|enrollment|academic|education)'
+            severity: "HIGH"
+            confidence: 0.8
+            description: "Educational record data detected"
+        remediation: "Implement FERPA-compliant data handling procedures"
+
+  # GLBA (Gramm-Leach-Bliley Act)
+  glba:
+    name: "Gramm-Leach-Bliley Act"
+    description: "US financial privacy regulation"
+    requirements:
+      - id: "glba_financial_info"
+        name: "Nonpublic Personal Information"
+        description: "Detect nonpublic personal financial information"
+        patterns:
+          - pattern: '(?i)(?:account|balance|transaction|credit|loan|mortgage|investment)'
+            severity: "HIGH"
+            confidence: 0.7
+            description: "Nonpublic personal financial information detected"
+        remediation: "Implement GLBA privacy and safeguards requirements"
+
+# Data Classification Patterns
+data_classification:
+  public:
+    patterns:
+      - pattern: '(?i)(?:public|open|general|common)'
+        description: "Public data classification"
+    risk_level: "LOW"
+    
+  internal:
+    patterns:
+      - pattern: '(?i)(?:internal|company|corporate|business)'
+        description: "Internal data classification"
+    risk_level: "MEDIUM"
+    
+  confidential:
+    patterns:
+      - pattern: '(?i)(?:confidential|private|restricted|sensitive)'
+        description: "Confidential data classification"
+    risk_level: "HIGH"
+    
+  restricted:
+    patterns:
+      - pattern: '(?i)(?:restricted|secret|classified|top_secret)'
+        description: "Restricted data classification"
+    risk_level: "CRITICAL"
+
+# Geographic Data Processing Patterns
+geographic_compliance:
+  eu_processing:
+    patterns:
+      - pattern: '(?i)(?:\.eu|\.de|\.fr|\.it|\.es|\.nl|\.be|\.at|\.se|\.dk|\.fi|\.ie|\.pt|\.gr|\.pl|\.cz|\.hu|\.sk|\.si|\.hr|\.bg|\.ro|\.lt|\.lv|\.ee|\.lu|\.mt|\.cy)'
+        description: "EU data processing detected"
+    compliance_frameworks: ["gdpr"]
+    
+  us_processing:
+    patterns:
+      - pattern: '(?i)(?:\.us|\.gov|\.mil|\.edu|amazonaws\.com|azure\.com|googlecloud\.com)'
+        description: "US data processing detected"
+    compliance_frameworks: ["ccpa", "hipaa", "sox", "ferpa", "glba"]
+    
+  canada_processing:
+    patterns:
+      - pattern: '(?i)(?:\.ca|\.gc\.ca)'
+        description: "Canadian data processing detected"
+    compliance_frameworks: ["pipeda"]
+
+# Industry-Specific Compliance
+industry_compliance:
+  healthcare:
+    patterns:
+      - pattern: '(?i)(?:hospital|clinic|medical|health|patient|doctor|nurse|pharmacy)'
+        description: "Healthcare industry context"
+    required_frameworks: ["hipaa"]
+    
+  financial:
+    patterns:
+      - pattern: '(?i)(?:bank|credit|loan|investment|insurance|financial|payment)'
+        description: "Financial industry context"
+    required_frameworks: ["pci_dss", "sox", "glba"]
+    
+  education:
+    patterns:
+      - pattern: '(?i)(?:school|university|college|student|academic|education)'
+        description: "Education industry context"
+    required_frameworks: ["ferpa"]
+
+# Compliance Violation Severity
+violation_severity:
+  CRITICAL:
+    score: 10
+    description: "Critical compliance violation requiring immediate attention"
+    regulatory_risk: "HIGH"
+    
+  HIGH:
+    score: 7
+    description: "High-risk compliance issue requiring prompt resolution"
+    regulatory_risk: "MEDIUM"
+    
+  MEDIUM:
+    score: 5
+    description: "Medium-risk compliance concern requiring review"
+    regulatory_risk: "MEDIUM"
+    
+  LOW:
+    score: 3
+    description: "Low-risk compliance observation"
+    regulatory_risk: "LOW"
+
+# Remediation Guidelines
+remediation_guidelines:
+  data_minimization:
+    description: "Collect and process only necessary data"
+    implementation: "Review data collection practices and remove unnecessary fields"
+    
+  consent_management:
+    description: "Implement proper consent mechanisms"
+    implementation: "Add consent tracking and management systems"
+    
+  encryption:
+    description: "Encrypt sensitive data in transit and at rest"
+    implementation: "Use approved encryption algorithms and key management"
+    
+  access_controls:
+    description: "Implement role-based access controls"
+    implementation: "Restrict data access based on job function and need-to-know"
+    
+  audit_logging:
+    description: "Maintain comprehensive audit logs"
+    implementation: "Log all data access and modification activities"
+    
+  data_retention:
+    description: "Implement data retention and deletion policies"
+    implementation: "Automatically delete data after retention period expires"

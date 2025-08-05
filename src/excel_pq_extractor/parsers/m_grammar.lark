@@ -1,0 +1,181 @@
+// M Language Grammar for Power Query
+// This grammar defines the complete syntax for the M language used in Power Query
+
+?start: document
+
+// Document structure
+document: (section | expression)*
+
+// Sections (let expressions)
+section: "section" identifier ";" section_members
+section_members: (section_member)*
+section_member: shared? identifier "=" expression ";"
+
+// Expressions
+?expression: logical_or_expression
+
+// Logical expressions
+logical_or_expression: logical_and_expression ("or" logical_and_expression)*
+logical_and_expression: equality_expression ("and" equality_expression)*
+
+// Comparison expressions
+equality_expression: relational_expression (("=" | "<>") relational_expression)*
+relational_expression: additive_expression (("<" | ">" | "<=" | ">=") additive_expression)*
+
+// Arithmetic expressions
+additive_expression: multiplicative_expression (("+" | "-" | "&") multiplicative_expression)*
+multiplicative_expression: unary_expression (("*" | "/") unary_expression)*
+
+// Unary expressions
+unary_expression: ("not" | "-" | "+")? postfix_expression
+
+// Postfix expressions (function calls, field access, indexing)
+postfix_expression: primary_expression (postfix_operator)*
+postfix_operator: function_call
+                | field_access
+                | item_access
+                | optional_projection
+
+function_call: "(" argument_list? ")"
+field_access: "[" field_name "]"
+item_access: "{" expression "}"
+optional_projection: "[" field_name "]" "?"
+
+argument_list: expression ("," expression)*
+field_name: identifier | string_literal
+
+// Primary expressions
+?primary_expression: literal
+                   | identifier
+                   | parenthesized_expression
+                   | list_expression
+                   | record_expression
+                   | table_expression
+                   | function_expression
+                   | let_expression
+                   | if_expression
+                   | try_expression
+                   | error_expression
+
+// Literals
+?literal: null_literal
+        | logical_literal
+        | number_literal
+        | text_literal
+        | date_literal
+        | datetime_literal
+        | duration_literal
+        | binary_literal
+
+null_literal: "null"
+logical_literal: "true" | "false"
+number_literal: DECIMAL_NUMBER | HEX_NUMBER
+text_literal: string_literal
+date_literal: "#date" "(" NUMBER "," NUMBER "," NUMBER ")"
+datetime_literal: "#datetime" "(" NUMBER "," NUMBER "," NUMBER "," NUMBER "," NUMBER "," NUMBER ")"
+duration_literal: "#duration" "(" NUMBER "," NUMBER "," NUMBER "," NUMBER ")"
+binary_literal: "#binary" "(" string_literal ")"
+
+// String literals
+string_literal: ESCAPED_STRING
+
+// Parenthesized expression
+parenthesized_expression: "(" expression ")"
+
+// List expressions
+list_expression: "{" list_items? "}"
+list_items: expression ("," expression)*
+
+// Record expressions
+record_expression: "[" record_fields? "]"
+record_fields: record_field ("," record_field)*
+record_field: field_name "=" expression
+
+// Table expressions
+table_expression: "#table" "(" table_type? "," table_rows ")"
+table_type: type_expression
+table_rows: list_expression
+
+// Function expressions
+function_expression: "(" parameter_list? ")" "=>" expression
+parameter_list: parameter ("," parameter)*
+parameter: identifier ("as" type_expression)?
+
+// Let expressions
+let_expression: "let" variable_list "in" expression
+variable_list: variable ("," variable)*
+variable: identifier "=" expression
+
+// If expressions
+if_expression: "if" expression "then" expression "else" expression
+
+// Try expressions
+try_expression: "try" expression ("otherwise" expression)?
+
+// Error expressions
+error_expression: "error" expression
+
+// Type expressions
+type_expression: primary_type
+               | nullable_type
+               | function_type
+               | table_type_expr
+               | record_type
+               | list_type
+
+primary_type: "any"
+            | "anynonnull"
+            | "binary"
+            | "date"
+            | "datetime"
+            | "datetimezone"
+            | "duration"
+            | "function"
+            | "list"
+            | "logical"
+            | "none"
+            | "null"
+            | "number"
+            | "record"
+            | "table"
+            | "text"
+            | "time"
+            | "type"
+
+nullable_type: "nullable" type_expression
+function_type: "function" "(" function_parameters? ")" type_expression
+function_parameters: function_parameter ("," function_parameter)*
+function_parameter: identifier "as" type_expression
+table_type_expr: "table" "[" table_columns? "]"
+table_columns: table_column ("," table_column)*
+table_column: identifier "=" type_expression
+record_type: "record" "[" record_type_fields? "]"
+record_type_fields: record_type_field ("," record_type_field)*
+record_type_field: identifier "=" type_expression
+list_type: "{" type_expression "}"
+
+// Keywords and modifiers
+shared: "shared"
+
+// Identifiers
+identifier: IDENTIFIER | QUOTED_IDENTIFIER
+
+// Terminals
+IDENTIFIER: /[a-zA-Z_][a-zA-Z0-9_]*/
+QUOTED_IDENTIFIER: /#"[^"]*"/
+
+DECIMAL_NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
+HEX_NUMBER: /0[xX][0-9a-fA-F]+/
+NUMBER: /\d+/
+
+ESCAPED_STRING: /"([^"\\]|\\.)*"/
+
+// Comments
+COMMENT: "//" /[^\r\n]*/
+BLOCK_COMMENT: "/*" /(.|\n)*?/ "*/"
+
+// Whitespace
+%import common.WS
+%ignore WS
+%ignore COMMENT
+%ignore BLOCK_COMMENT

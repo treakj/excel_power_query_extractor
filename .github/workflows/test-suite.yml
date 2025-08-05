@@ -1,0 +1,501 @@
+name: Comprehensive Test Suite
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run tests daily at 2 AM UTC
+    - cron: '0 2 * * *'
+
+env:
+  PYTHON_VERSION: '3.11'
+  POETRY_VERSION: '1.6.1'
+
+jobs:
+  # Unit Tests
+  unit-tests:
+    name: Unit Tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.9', '3.10', '3.11', '3.12']
+        exclude:
+          # Reduce matrix size for faster CI
+          - os: macos-latest
+            python-version: '3.9'
+          - os: windows-latest
+            python-version: '3.10'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        virtualenvs-create: true
+        virtualenvs-in-project: true
+        
+    - name: Load cached venv
+      id: cached-poetry-dependencies
+      uses: actions/cache@v3
+      with:
+        path: .venv
+        key: venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
+        
+    - name: Install dependencies
+      if: steps.cached-poetry-dependencies.outputs.cache-hit != 'true'
+      run: poetry install --no-interaction --no-root --with dev
+      
+    - name: Install project
+      run: poetry install --no-interaction
+      
+    - name: Run unit tests
+      run: |
+        poetry run pytest tests/unit/ \
+          --cov=src/excel_pq_extractor \
+          --cov-report=xml \
+          --cov-report=term-missing \
+          --cov-fail-under=85 \
+          --junit-xml=test-results-unit.xml \
+          -v
+          
+    - name: Upload unit test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: unit-test-results-${{ matrix.os }}-${{ matrix.python-version }}
+        path: test-results-unit.xml
+        
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
+      with:
+        file: ./coverage.xml
+        flags: unit-tests
+        name: unit-tests-coverage
+
+  # Integration Tests
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Run integration tests
+      run: |
+        poetry run pytest tests/integration/ \
+          --cov=src/excel_pq_extractor \
+          --cov-report=xml \
+          --cov-append \
+          --junit-xml=test-results-integration.xml \
+          -v -m integration
+          
+    - name: Upload integration test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: integration-test-results
+        path: test-results-integration.xml
+        
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: integration-tests
+        name: integration-tests-coverage
+
+  # Performance Tests
+  performance-tests:
+    name: Performance Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Run performance tests
+      run: |
+        poetry run pytest tests/performance/ \
+          --benchmark-json=benchmark-results.json \
+          --junit-xml=test-results-performance.xml \
+          -v -m performance
+          
+    - name: Upload performance test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: performance-test-results
+        path: |
+          test-results-performance.xml
+          benchmark-results.json
+          
+    - name: Performance regression check
+      run: |
+        poetry run python scripts/check_performance_regression.py \
+          --benchmark-file benchmark-results.json \
+          --baseline-file .github/performance-baseline.json \
+          --tolerance 10
+
+  # Security Tests
+  security-tests:
+    name: Security Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Run security tests
+      run: |
+        poetry run pytest tests/unit/test_security.py \
+          --junit-xml=test-results-security.xml \
+          -v -m security
+          
+    - name: Run security linting
+      run: |
+        poetry run bandit -r src/ -f json -o bandit-report.json
+        poetry run safety check --json --output safety-report.json
+        
+    - name: Upload security test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-test-results
+        path: |
+          test-results-security.xml
+          bandit-report.json
+          safety-report.json
+
+  # Code Quality
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Run code formatting check
+      run: |
+        poetry run black --check src/ tests/
+        
+    - name: Run import sorting check
+      run: |
+        poetry run isort --check-only src/ tests/
+        
+    - name: Run linting
+      run: |
+        poetry run ruff check src/ tests/
+        
+    - name: Run type checking
+      run: |
+        poetry run mypy src/
+        
+    - name: Run complexity analysis
+      run: |
+        poetry run radon cc src/ --min B
+        poetry run radon mi src/ --min B
+
+  # Cross-Platform Tests
+  cross-platform-tests:
+    name: Cross-Platform Tests
+    runs-on: ${{ matrix.os }}
+    needs: unit-tests
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Run cross-platform tests
+      run: |
+        poetry run pytest tests/ \
+          --junit-xml=test-results-${{ matrix.os }}.xml \
+          -v -m "not (performance or slow)" \
+          --maxfail=5
+          
+    - name: Upload cross-platform test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: cross-platform-test-results-${{ matrix.os }}
+        path: test-results-${{ matrix.os }}.xml
+
+  # Memory and Resource Tests
+  memory-tests:
+    name: Memory and Resource Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Install memory profiling tools
+      run: |
+        poetry run pip install memory-profiler psutil
+        
+    - name: Run memory tests
+      run: |
+        poetry run pytest tests/performance/test_performance.py::TestMemoryPerformance \
+          --junit-xml=test-results-memory.xml \
+          -v -s
+          
+    - name: Generate memory report
+      run: |
+        poetry run python scripts/generate_memory_report.py \
+          --output memory-usage-report.json
+          
+    - name: Upload memory test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: memory-test-results
+        path: |
+          test-results-memory.xml
+          memory-usage-report.json
+
+  # Test Report Generation
+  test-report:
+    name: Generate Test Report
+    runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests, performance-tests, security-tests, cross-platform-tests, memory-tests]
+    if: always()
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download all test artifacts
+      uses: actions/download-artifact@v3
+      with:
+        path: test-artifacts/
+        
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Generate comprehensive test report
+      run: |
+        poetry run python scripts/generate_test_report.py \
+          --artifacts-dir test-artifacts/ \
+          --output-dir test-reports/ \
+          --format html,json,markdown
+          
+    - name: Upload comprehensive test report
+      uses: actions/upload-artifact@v3
+      with:
+        name: comprehensive-test-report
+        path: test-reports/
+        
+    - name: Comment PR with test results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          // Read test summary
+          const summaryPath = path.join('test-reports', 'summary.json');
+          if (fs.existsSync(summaryPath)) {
+            const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+            
+            const comment = `## 🧪 Test Results Summary
+            
+            | Test Suite | Status | Coverage | Duration |
+            |------------|--------|----------|----------|
+            | Unit Tests | ${summary.unit_tests.status} | ${summary.unit_tests.coverage}% | ${summary.unit_tests.duration}s |
+            | Integration Tests | ${summary.integration_tests.status} | ${summary.integration_tests.coverage}% | ${summary.integration_tests.duration}s |
+            | Performance Tests | ${summary.performance_tests.status} | N/A | ${summary.performance_tests.duration}s |
+            | Security Tests | ${summary.security_tests.status} | N/A | ${summary.security_tests.duration}s |
+            
+            **Overall Status**: ${summary.overall_status}
+            **Total Coverage**: ${summary.total_coverage}%
+            **Total Duration**: ${summary.total_duration}s
+            
+            ${summary.overall_status === 'FAILED' ? '❌ Some tests failed. Please check the detailed results.' : '✅ All tests passed!'}
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+          }
+
+  # Deployment Tests (if on main branch)
+  deployment-tests:
+    name: Deployment Tests
+    runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests, performance-tests, security-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: ${{ env.POETRY_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        poetry install --no-interaction --with dev
+        
+    - name: Build package
+      run: |
+        poetry build
+        
+    - name: Test package installation
+      run: |
+        pip install dist/*.whl
+        python -c "import excel_pq_extractor; print('Package installed successfully')"
+        
+    - name: Run smoke tests
+      run: |
+        poetry run pytest tests/ -m smoke --junit-xml=test-results-smoke.xml -v
+        
+    - name: Upload deployment test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: deployment-test-results
+        path: test-results-smoke.xml
+
+# Workflow completion notification
+  notify-completion:
+    name: Notify Completion
+    runs-on: ubuntu-latest
+    needs: [test-report, deployment-tests]
+    if: always()
+    
+    steps:
+    - name: Notify success
+      if: needs.test-report.result == 'success' && (needs.deployment-tests.result == 'success' || needs.deployment-tests.result == 'skipped')
+      run: |
+        echo "✅ All tests completed successfully!"
+        
+    - name: Notify failure
+      if: needs.test-report.result == 'failure' || needs.deployment-tests.result == 'failure'
+      run: |
+        echo "❌ Some tests failed. Check the test reports for details."
+        exit 1

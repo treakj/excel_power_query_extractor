@@ -1,0 +1,305 @@
+# Security Scanner Configuration
+# Main configuration file for the Power Query security scanning framework
+
+version: "1.0"
+description: "Comprehensive security scanning configuration for Power Query analyzer"
+
+# Global Security Settings
+global_settings:
+  # Enable/disable security scanning
+  enabled: true
+  
+  # Scanning performance settings
+  performance:
+    max_concurrent_scans: 10
+    scan_timeout_seconds: 300
+    cache_results: true
+    cache_ttl_hours: 24
+    
+  # Risk assessment settings
+  risk_assessment:
+    default_confidence_threshold: 0.6
+    risk_score_weights:
+      severity: 0.4
+      confidence: 0.3
+      context: 0.2
+      compliance: 0.1
+      
+  # Reporting settings
+  reporting:
+    include_low_severity: false
+    include_false_positives: false
+    max_findings_per_report: 1000
+    group_similar_findings: true
+
+# Scanner Configuration
+scanners:
+  # Credential Scanner
+  credential_scanner:
+    enabled: true
+    config_file: "config/security/patterns/credentials.yaml"
+    settings:
+      entropy_detection: true
+      context_analysis: true
+      false_positive_filtering: true
+      min_confidence: 0.6
+      
+  # Vulnerability Scanner
+  vulnerability_scanner:
+    enabled: true
+    config_file: "config/security/patterns/vulnerabilities.yaml"
+    settings:
+      include_categories:
+        - "injection"
+        - "execution"
+        - "exposure"
+        - "unsafe_function"
+        - "auth_bypass"
+        - "crypto"
+        - "network"
+        - "validation"
+        - "m_specific"
+      min_severity: "MEDIUM"
+      
+  # Connection Security Scanner
+  connection_scanner:
+    enabled: true
+    settings:
+      check_encryption: true
+      check_authentication: true
+      check_certificates: true
+      allow_self_signed: false
+      require_tls_version: "1.2"
+      
+  # M Code Security Scanner
+  mcode_scanner:
+    enabled: true
+    settings:
+      check_dynamic_execution: true
+      check_unsafe_functions: true
+      check_injection_risks: true
+      analyze_data_flow: true
+      
+  # Data Privacy Scanner
+  privacy_scanner:
+    enabled: true
+    settings:
+      pii_detection: true
+      data_classification: true
+      masking_recommendations: true
+      retention_analysis: true
+      
+  # Compliance Checker
+  compliance_checker:
+    enabled: true
+    config_file: "config/security/patterns/compliance.yaml"
+    settings:
+      active_frameworks:
+        - "gdpr"
+        - "ccpa"
+        - "hipaa"
+        - "pci_dss"
+        - "sox"
+      geographic_detection: true
+      industry_detection: true
+      
+  # Anomaly Detector
+  anomaly_detector:
+    enabled: true
+    settings:
+      statistical_analysis: true
+      behavioral_analysis: true
+      pattern_analysis: true
+      temporal_analysis: true
+      baseline_learning_period_days: 30
+      anomaly_threshold: 2.0
+
+# Security Rules Engine
+rules_engine:
+  enabled: true
+  settings:
+    custom_rules_directory: "config/security/custom_rules"
+    rule_priority_order:
+      - "CRITICAL"
+      - "HIGH"
+      - "MEDIUM"
+      - "LOW"
+    max_rules_per_scan: 500
+    
+# Finding Management
+finding_management:
+  deduplication:
+    enabled: true
+    similarity_threshold: 0.8
+    merge_similar_findings: true
+    
+  false_positive_filtering:
+    enabled: true
+    auto_filter_known_fps: true
+    fp_confidence_threshold: 0.9
+    
+  correlation:
+    enabled: true
+    correlation_window_hours: 24
+    max_correlation_distance: 5
+
+# Recommendation Engine
+recommendation_engine:
+  enabled: true
+  settings:
+    generate_remediation_steps: true
+    include_code_examples: true
+    prioritize_by_risk: true
+    context_aware_recommendations: true
+    max_recommendations_per_finding: 3
+
+# Security Patterns
+pattern_management:
+  auto_update_patterns: false
+  pattern_sources:
+    - "config/security/patterns/credentials.yaml"
+    - "config/security/patterns/vulnerabilities.yaml"
+    - "config/security/patterns/compliance.yaml"
+  custom_patterns_directory: "config/security/custom_patterns"
+  
+# Compliance Framework Settings
+compliance_frameworks:
+  gdpr:
+    enabled: true
+    strict_mode: false
+    data_subject_rights_check: true
+    
+  ccpa:
+    enabled: true
+    consumer_rights_check: true
+    
+  hipaa:
+    enabled: false  # Enable only for healthcare organizations
+    covered_entity_check: true
+    
+  pci_dss:
+    enabled: false  # Enable only for organizations handling payment data
+    merchant_level: 4  # 1-4, with 1 being highest volume
+    
+  sox:
+    enabled: false  # Enable only for public companies
+    financial_controls_check: true
+
+# Industry-Specific Settings
+industry_settings:
+  healthcare:
+    enabled: false
+    required_frameworks: ["hipaa"]
+    additional_checks:
+      - "phi_detection"
+      - "minimum_necessary"
+      
+  financial:
+    enabled: false
+    required_frameworks: ["pci_dss", "sox", "glba"]
+    additional_checks:
+      - "cardholder_data"
+      - "financial_data_controls"
+      
+  education:
+    enabled: false
+    required_frameworks: ["ferpa"]
+    additional_checks:
+      - "education_records"
+
+# Geographic Compliance
+geographic_settings:
+  auto_detect_jurisdiction: true
+  default_jurisdiction: "US"
+  jurisdiction_overrides: {}
+  
+  eu_processing:
+    enabled: true
+    gdpr_compliance: true
+    data_transfer_checks: true
+    
+  us_processing:
+    enabled: true
+    state_privacy_laws: true
+    federal_compliance: true
+
+# Notification Settings
+notifications:
+  enabled: true
+  channels:
+    email:
+      enabled: false
+      recipients: []
+      severity_threshold: "HIGH"
+      
+    webhook:
+      enabled: false
+      url: ""
+      severity_threshold: "CRITICAL"
+      
+    log:
+      enabled: true
+      log_level: "INFO"
+      severity_threshold: "MEDIUM"
+
+# Integration Settings
+integrations:
+  # CLI Integration
+  cli:
+    enabled: true
+    default_output_format: "json"
+    verbose_output: false
+    
+  # API Integration
+  api:
+    enabled: false
+    authentication_required: true
+    rate_limiting: true
+    
+  # External Tools
+  external_tools:
+    siem_integration: false
+    vulnerability_scanners: false
+    compliance_tools: false
+
+# Logging and Monitoring
+logging:
+  level: "INFO"
+  file: "logs/security_scanner.log"
+  max_file_size_mb: 100
+  backup_count: 5
+  
+monitoring:
+  metrics_enabled: true
+  performance_tracking: true
+  scan_statistics: true
+
+# Advanced Features
+advanced_features:
+  machine_learning:
+    enabled: true
+    model_training: false  # Set to true to enable model training
+    model_path: "models/security_ml_model.pkl"
+    
+  threat_intelligence:
+    enabled: false
+    feed_urls: []
+    update_interval_hours: 24
+    
+  behavioral_analysis:
+    enabled: true
+    baseline_period_days: 30
+    anomaly_sensitivity: "medium"  # low, medium, high
+
+# Custom Extensions
+extensions:
+  custom_scanners: []
+  custom_rules: []
+  custom_patterns: []
+  
+# Development and Testing
+development:
+  debug_mode: false
+  test_mode: false
+  mock_external_services: false
+  detailed_timing: false

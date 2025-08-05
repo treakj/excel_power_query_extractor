@@ -1,0 +1,154 @@
+# Default configuration for Excel Power Query Extractor
+# This file contains the base configuration that applies to all environments
+
+application:
+  name: "Excel Power Query Extractor"
+  version: "1.0.0"
+  environment: "development"
+  description: "Extract, analyze, and document Power Query connections from Excel files"
+
+processing:
+  # File processing limits
+  max_file_size_mb: 50
+  max_memory_mb: 2048
+  timeout_seconds: 1800
+  concurrent_files: 5
+  
+  # Performance settings
+  enable_streaming: true
+  chunk_size_mb: 10
+  enable_parallel_processing: true
+  
+  # Retry settings
+  max_retries: 3
+  retry_delay_seconds: 1
+
+excel:
+  # Supported Excel file formats
+  supported_formats:
+    - ".xlsx"
+    - ".xlsm" 
+    - ".xlsb"
+  
+  # Excel processing options
+  use_com_integration: true  # Windows only
+  fallback_to_openpyxl: true
+  enable_macro_detection: true
+  validate_file_integrity: true
+
+security:
+  # Security scanning configuration
+  scan_enabled: true
+  credential_patterns_file: "patterns/credentials.yaml"
+  
+  # Risk assessment thresholds
+  risk_thresholds:
+    low: 0.3
+    medium: 0.6
+    high: 0.8
+  
+  # Security features
+  enable_audit_logging: true
+  encrypt_sensitive_data: true
+  sanitize_output: true
+
+caching:
+  # Cache configuration
+  enabled: true
+  cache_dir: ".cache"
+  max_size_mb: 500
+  ttl_hours: 24
+  cleanup_interval_hours: 6
+  
+  # Cache levels
+  l1_max_size_mb: 100  # Memory cache
+  l2_max_size_mb: 400  # Disk cache
+
+logging:
+  # Logging configuration
+  level: "INFO"
+  format: "json"
+  
+  # File logging
+  file_enabled: true
+  file_path: "logs/excel_pq_extractor.log"
+  max_file_size_mb: 10
+  backup_count: 5
+  
+  # Console logging
+  console_enabled: true
+  console_format: "colored"
+
+reporting:
+  # Report generation settings
+  supported_formats:
+    - "json"
+    - "html"
+    - "excel"
+    - "csv"
+  
+  default_format: "json"
+  template_dir: "templates/reports"
+  output_dir: "output"
+  
+  # Report options
+  include_charts: true
+  include_visualizations: true
+  compress_large_reports: true
+
+performance:
+  # Performance monitoring
+  enable_monitoring: true
+  metrics_collection_interval: 30
+  
+  # Memory management
+  memory_warning_threshold: 0.8
+  memory_critical_threshold: 0.9
+  enable_gc_optimization: true
+  
+  # Performance tuning
+  adaptive_tuning_enabled: true
+  profile_operations: false
+
+api:
+  # API server configuration (when running in API mode)
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  
+  # API features
+  enable_cors: true
+  enable_compression: true
+  max_request_size_mb: 100
+  
+  # Rate limiting
+  enable_rate_limiting: false
+  requests_per_minute: 60
+
+gui:
+  # GUI configuration (when running in GUI mode)
+  theme: "system"  # system, light, dark
+  window_size: "1200x800"
+  remember_settings: true
+  
+  # GUI features
+  enable_drag_drop: true
+  show_progress_details: true
+  auto_save_results: false
+
+plugins:
+  # Plugin system configuration
+  enabled: false
+  plugin_directories:
+    - "plugins"
+    - "~/.excel_pq_extractor/plugins"
+  
+  # Plugin security
+  allow_unsigned_plugins: false
+  plugin_timeout_seconds: 30
+
+# Environment-specific overrides can be placed in:
+# - development.yaml
+# - production.yaml  
+# - testing.yaml
+# Or set via environment variables with EXCEL_PQ_ prefix
