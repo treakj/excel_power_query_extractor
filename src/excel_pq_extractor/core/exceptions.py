@@ -30,7 +30,7 @@ class ExcelPQExtractorError(Exception):
 
 class FileValidationError(ExcelPQExtractorError):
     """Raised when file validation fails."""
-    
+
     def __init__(
         self,
         message: str,
@@ -40,6 +40,10 @@ class FileValidationError(ExcelPQExtractorError):
         super().__init__(message, "FILE_VALIDATION_ERROR")
         self.file_path = file_path
         self.validation_errors = validation_errors or []
+
+
+# Alias for compatibility
+ValidationError = FileValidationError
 
 
 class ExtractionError(ExcelPQExtractorError):

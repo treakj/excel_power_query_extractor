@@ -8,7 +8,7 @@ regulatory frameworks including GDPR, CCPA, HIPAA, SOX, PCI DSS, and others.
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import structlog
 

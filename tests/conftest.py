@@ -480,11 +480,12 @@ class TestHelpers:
         for i in range(1, (size_kb * 1024) // 100):  # Approximate size
             prev = f"Step{i-1}" if i > 1 else "Source"
             steps.append(f'Step{i} = Table.AddColumn({prev}, "Column{i}", each "Value{i}")')
-        
+
+        steps_joined = ",\n            ".join(steps)
         return f'''
         let
             Source = Excel.CurrentWorkbook(){{[Name="Table1"]}}[Content],
-            {",\n            ".join(steps)},
+            {steps_joined},
             Result = Step{len(steps)}
         in
             Result

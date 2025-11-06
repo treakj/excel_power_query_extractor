@@ -11,17 +11,40 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import structlog
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, Image, KeepTogether
-)
-from reportlab.graphics.shapes import Drawing
-from reportlab.graphics.charts.piecharts import Pie
-from reportlab.graphics.charts.barcharts import VerticalBarChart
+
+try:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter, A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
+        PageBreak, Image, KeepTogether
+    )
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.graphics.charts.piecharts import Pie
+    from reportlab.graphics.charts.barcharts import VerticalBarChart
+    REPORTLAB_AVAILABLE = True
+except ImportError:
+    REPORTLAB_AVAILABLE = False
+    # Define dummy values to avoid errors
+    colors = None
+    letter = None
+    A4 = None
+    Drawing = None
+    SimpleDocTemplate = None
+    Paragraph = None
+    Spacer = None
+    Table = None
+    TableStyle = None
+    PageBreak = None
+    Image = None
+    KeepTogether = None
+    getSampleStyleSheet = None
+    ParagraphStyle = None
+    inch = None
+    Pie = None
+    VerticalBarChart = None
 
 from ..core.exceptions import ReportGenerationError
 from ..core.models import ConsolidatedReport, SecurityFinding
@@ -103,9 +126,15 @@ class PDFReporter:
         """
         if not self._initialized:
             await self.initialize()
-        
+
+        if not REPORTLAB_AVAILABLE:
+            raise ReportGenerationError(
+                "PDF reporting requires reportlab package. "
+                "Install it with: pip install reportlab"
+            )
+
         logger.debug("Generating PDF report", output_path=str(output_path))
-        
+
         try:
             # Create PDF document
             doc = SimpleDocTemplate(

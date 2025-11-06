@@ -1192,7 +1192,7 @@ class DependencyAnalyzer(ComprehensiveDependencyAnalyzer):
             
             # First pass: Create nodes and extract direct dependencies
             for connection in connections:
-                node = DependencyNode(
+                node = EnhancedDependencyNode(
                     query_id=connection.connection_id,
                     query_name=connection.name,
                     query_type=connection.connection_type
@@ -1351,7 +1351,7 @@ class DependencyAnalyzer(ComprehensiveDependencyAnalyzer):
         
         return references
     
-    def _analyze_graph_structure(self, graph: DependencyGraph, nodes: Dict[str, DependencyNode]) -> None:
+    def _analyze_graph_structure(self, graph: DependencyGraph, nodes: Dict[str, EnhancedDependencyNode]) -> None:
         """
         Analyze the structure of the dependency graph.
         
@@ -1380,9 +1380,9 @@ class DependencyAnalyzer(ComprehensiveDependencyAnalyzer):
                             nodes[node_name].cycle_id = cycle_id
     
     def _detect_circular_dependencies(
-        self, 
-        graph: DependencyGraph, 
-        nodes: Dict[str, DependencyNode]
+        self,
+        graph: DependencyGraph,
+        nodes: Dict[str, EnhancedDependencyNode]
     ) -> List[List[str]]:
         """
         Detect circular dependencies in the graph.
@@ -1428,7 +1428,7 @@ class DependencyAnalyzer(ComprehensiveDependencyAnalyzer):
         
         return cycles
     
-    def _calculate_depth_levels(self, graph: DependencyGraph, nodes: Dict[str, DependencyNode]) -> None:
+    def _calculate_depth_levels(self, graph: DependencyGraph, nodes: Dict[str, EnhancedDependencyNode]) -> None:
         """
         Calculate depth levels for each node in the graph.
         
@@ -1460,7 +1460,7 @@ class DependencyAnalyzer(ComprehensiveDependencyAnalyzer):
                     if dependent not in visited:
                         queue.append((dependent, depth + 1))
     
-    def _identify_root_and_leaf_queries(self, graph: DependencyGraph, nodes: Dict[str, DependencyNode]) -> None:
+    def _identify_root_and_leaf_queries(self, graph: DependencyGraph, nodes: Dict[str, EnhancedDependencyNode]) -> None:
         """
         Identify root and leaf queries in the graph.
         
